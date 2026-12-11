@@ -7,17 +7,33 @@
   var max = (window.PHARMACIE || {}).quantiteMax || 6;
   var e = PGA.echapper;
 
+  function meta(attr, nom, valeur) {
+    var el = document.querySelector("meta[" + attr + '="' + nom + '"]');
+    if (!el) { el = document.createElement("meta"); el.setAttribute(attr, nom); document.head.appendChild(el); }
+    el.setAttribute("content", valeur);
+  }
+
   if (!p) {
+    // Produit inconnu : la page ne doit pas être indexée (sinon « fausse 404 » pour Google).
+    meta("name", "robots", "noindex");
+    document.title = "Produit introuvable – Pharmacie de la Grande Armée";
     zone.innerHTML = '<h1>Produit introuvable</h1><p>Ce produit n\'est plus en ligne. Retournez à <a href="boutique.html">la boutique</a> ou appelez-nous.</p>';
     return;
   }
 
   var titre = p.marque + " " + p.nom;
   document.title = titre + " – " + p.format + " | Pharmacie de la Grande Armée, Marseille";
-  var meta = document.querySelector('meta[name="description"]');
-  if (meta) meta.setAttribute("content", titre + " (" + p.format + ") à réserver en ligne et retirer à la Pharmacie de la Grande Armée, 13001 Marseille. " + p.desc);
-  var canon = document.querySelector('link[rel="canonical"]');
-  if (canon) canon.setAttribute("href", new URL("produit.html?id=" + encodeURIComponent(p.id), canon.href).href);
+  var description = titre + " (" + p.format + ") à réserver en ligne et retirer à la Pharmacie de la Grande Armée, 13001 Marseille. " + p.desc;
+  var adresse = "https://www.grande-armee.com/produit.html?id=" + encodeURIComponent(p.id);
+  meta("name", "description", description);
+  meta("property", "og:title", document.title);
+  meta("property", "og:description", description);
+  meta("property", "og:url", adresse);
+  // Pas de canonical dans le HTML de départ : on le pose ici, avec l'adresse propre du produit.
+  var canon = document.createElement("link");
+  canon.rel = "canonical";
+  canon.href = adresse;
+  document.head.appendChild(canon);
 
   zone.innerHTML =
     '<nav class="fil" aria-label="Fil d\'Ariane"><a href="./">Accueil</a> › <a href="boutique.html">Boutique</a> › ' +

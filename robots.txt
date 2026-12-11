@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /panier.html
 
 Sitemap: https://www.grande-armee.com/sitemap.xml
